@@ -18,6 +18,7 @@ A personal [Umbrel community app store](https://github.com/getumbrel/umbrel-comm
 | [Groundwork](marg-groundwork) | 3050 | Self-hosted GTD with an Android app and habit coaching. Development build. |
 | [Minecraft Bedrock Server](marg-minecraft-bedrock) | 3060 (info page), UDP 19132 (game) | Bedrock Dedicated Server behind WaterdogPE for playit.gg NetherNet tunnels. Put the NXS token in the `NXS_TOKEN` app setting; never commit it. |
 | [playit.gg Agent](marg-playit) | 3070 (info page) | playit.gg tunnel agent on host networking. Put the agent secret in the `SECRET_KEY` app setting or `data/secret`; never commit it. |
+| [GitHub Actions Runner](marg-github-runner) | 3090 (info page) | Self-hosted runner for one repository. Set `REPO_URL` and `ACCESS_TOKEN` in the app settings; never commit them. |
 
 ## Adding an app
 
