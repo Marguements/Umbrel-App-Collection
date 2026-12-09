@@ -42,3 +42,9 @@ Useful variables: `${APP_DATA_DIR}`, `${DEVICE_DOMAIN_NAME}` (for example `umbre
 ### Updating an app
 
 Bump `version` and `releaseNotes` in `umbrel-app.yml` and update the image tag and digest in `docker-compose.yml`. Umbrel then shows an update for the app.
+
+### Custom images
+
+Some apps extend an upstream image. Their Dockerfiles live in `images/<name>/` (outside the app folders, so Umbrel doesn't copy them), and a workflow in `.github/workflows/` builds each one for `linux/amd64` and pushes it to `ghcr.io/marguements/<image>` with a `sha-<commit>` tag. The workflow summary prints the `tag@digest` to pin in the app's `docker-compose.yml`.
+
+- `images/github-runner` → `ghcr.io/marguements/umbrel-github-runner`, used by the GitHub Actions Runner. It adds the X11/OpenGL libraries Blender's `bpy` needs. To move to a newer upstream runner, update its `FROM` digest, push, then pin the new image and bump the app version.

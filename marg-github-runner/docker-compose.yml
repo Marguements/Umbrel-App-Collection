@@ -17,7 +17,9 @@ services:
   runner:
     # Self-hosted GitHub Actions runner (Ubuntu 24.04). No Docker socket is
     # mounted, so jobs cannot control the Umbrel host's containers.
-    image: myoung34/github-runner:ubuntu-noble@sha256:c64d3e0729f51b0a7ad72034589f594ae6d08b75d3adde84619b1c47d4015808
+    # myoung34/github-runner:ubuntu-noble plus Blender's X11/OpenGL libraries,
+    # built from images/github-runner by the "GitHub runner image" workflow.
+    image: ghcr.io/marguements/umbrel-github-runner:sha-9f30b6f@sha256:005e2aa30d591349a9bf5f75deb595ebc88297e68ee4ccd995f7e2129a7f610a
     restart: unless-stopped
     stop_grace_period: 30s
     # Leave room for the other apps on the Umbrel.
