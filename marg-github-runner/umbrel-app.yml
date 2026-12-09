@@ -23,7 +23,9 @@ defaultUsername: ""
 defaultPassword: ""
 releaseNotes: >-
   The runner image now includes the X11 and OpenGL libraries that Blender's
-  Python module needs, so jobs no longer install them on every run. Same
-  runner version (2.338.2).
+  Python module needs, so jobs no longer install them on every run. Jobs also
+  get a persistent cache folder (RUNNER_CACHE_DIR, Python tool cache and pip
+  cache) so tools are downloaded once, not on every job. Same runner version
+  (2.338.2).
 submitter: Marguements
 submission: https://github.com/Marguements/Umbrel-App-Collection
