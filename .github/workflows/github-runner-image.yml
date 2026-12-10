@@ -1,0 +1,66 @@
+name: GitHub runner image
+
+# Builds images/github-runner and pushes it to
+# ghcr.io/marguements/umbrel-github-runner. Every build gets a sha-<commit>
+# tag; builds on master also get "latest". Pin the pushed digest in
+# marg-github-runner/docker-compose.yml.
+on:
+  push:
+    paths:
+      - images/github-runner/**
+      - .github/workflows/github-runner-image.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: github-runner-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/marguements/umbrel-github-runner
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/Marguements/Umbrel-App-Collection
+
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: images/github-runner
+          # The Umbrel is an x86-64 machine.
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Check the graphics libraries are present
+        run: |
+          docker run --rm --entrypoint /bin/bash \
+            ghcr.io/marguements/umbrel-github-runner@${{ steps.build.outputs.digest }} \
+            -c 'for l in libX11.so.6 libXrender.so.1 libXxf86vm.so.1 libXfixes.so.3 libXi.so.6 libXext.so.6 libxkbcommon.so.0 libGL.so.1 libGLX.so.0 libGLdispatch.so.0 libSM.so.6 libICE.so.6 libxcb.so.1; do ldconfig -p | grep -q "$l" || { echo "missing $l"; exit 1; }; done; echo all present'
+
+      - name: Digest to pin
+        run: |
+          echo "ghcr.io/marguements/umbrel-github-runner:sha-${GITHUB_SHA::7}@${{ steps.build.outputs.digest }}" | tee -a "$GITHUB_STEP_SUMMARY"
